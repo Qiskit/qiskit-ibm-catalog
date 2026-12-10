@@ -323,7 +323,25 @@ class TestServerless(TestCase):  # pylint: disable=too-many-public-methods
 
         result = serverless.files(function=test_function)
 
-        files_mock.assert_called_once_with(test_function)
+        files_mock.assert_called_once_with(test_function, None)
+        assert result == mock_files
+
+    @patch(_LIST_INSTANCES)
+    @patch(_VERIFY_CREDS)
+    @patch(_CONFIG_FILE)
+    @mock.patch.object(IBMServerlessClient, "files")
+    def test_files_method_sub_path(
+        self, files_mock, mock_file_path, mock_verify, mock_list_instances
+    ):
+        """Tests that files() forwards sub_path correctly."""
+        serverless = _make_serverless(mock_file_path, mock_verify, mock_list_instances)
+        mock_files = ["wheels/mypkg-1.0.whl"]
+        files_mock.return_value = mock_files
+        test_function = QiskitFunction("test-function")
+
+        result = serverless.files(function=test_function, sub_path="wheels")
+
+        files_mock.assert_called_once_with(test_function, "wheels")
         assert result == mock_files
 
     @patch(_LIST_INSTANCES)
@@ -364,7 +382,32 @@ class TestServerless(TestCase):  # pylint: disable=too-many-public-methods
         )
 
         file_download_mock.assert_called_once_with(
-            "test.txt", test_function, "downloaded.txt", "/tmp/"
+            "test.txt", test_function, "downloaded.txt", "/tmp/", None
+        )
+        assert result is None
+
+    @patch(_LIST_INSTANCES)
+    @patch(_VERIFY_CREDS)
+    @patch(_CONFIG_FILE)
+    @mock.patch.object(IBMServerlessClient, "file_download")
+    def test_file_download_method_sub_path(
+        self, file_download_mock, mock_file_path, mock_verify, mock_list_instances
+    ):
+        """Tests that file_download() forwards sub_path correctly."""
+        serverless = _make_serverless(mock_file_path, mock_verify, mock_list_instances)
+        file_download_mock.return_value = None
+        test_function = QiskitFunction("test-function")
+
+        result = serverless.file_download(
+            file="test.txt",
+            function=test_function,
+            target_name="downloaded.txt",
+            download_location="/tmp/",
+            sub_path="wheels",
+        )
+
+        file_download_mock.assert_called_once_with(
+            "test.txt", test_function, "downloaded.txt", "/tmp/", "wheels"
         )
         assert result is None
 
@@ -413,7 +456,26 @@ class TestServerless(TestCase):  # pylint: disable=too-many-public-methods
 
         result = serverless.file_upload(file="upload.txt", function=test_function)
 
-        file_upload_mock.assert_called_once_with("upload.txt", test_function)
+        file_upload_mock.assert_called_once_with("upload.txt", test_function, None)
+        assert result is None
+
+    @patch(_LIST_INSTANCES)
+    @patch(_VERIFY_CREDS)
+    @patch(_CONFIG_FILE)
+    @mock.patch.object(IBMServerlessClient, "file_upload")
+    def test_file_upload_method_sub_path(
+        self, file_upload_mock, mock_file_path, mock_verify, mock_list_instances
+    ):
+        """Tests that file_upload() forwards sub_path correctly."""
+        serverless = _make_serverless(mock_file_path, mock_verify, mock_list_instances)
+        file_upload_mock.return_value = None
+        test_function = QiskitFunction("test-function")
+
+        result = serverless.file_upload(
+            file="upload.txt", function=test_function, sub_path="wheels"
+        )
+
+        file_upload_mock.assert_called_once_with("upload.txt", test_function, "wheels")
         assert result is None
 
     @patch(_LIST_INSTANCES)
@@ -455,7 +517,26 @@ class TestServerless(TestCase):  # pylint: disable=too-many-public-methods
 
         result = serverless.file_delete(file="delete.txt", function=test_function)
 
-        file_delete_mock.assert_called_once_with("delete.txt", test_function)
+        file_delete_mock.assert_called_once_with("delete.txt", test_function, None)
+        assert result is None
+
+    @patch(_LIST_INSTANCES)
+    @patch(_VERIFY_CREDS)
+    @patch(_CONFIG_FILE)
+    @mock.patch.object(IBMServerlessClient, "file_delete")
+    def test_file_delete_method_sub_path(
+        self, file_delete_mock, mock_file_path, mock_verify, mock_list_instances
+    ):
+        """Tests that file_delete() forwards sub_path correctly."""
+        serverless = _make_serverless(mock_file_path, mock_verify, mock_list_instances)
+        file_delete_mock.return_value = None
+        test_function = QiskitFunction("test-function")
+
+        result = serverless.file_delete(
+            file="delete.txt", function=test_function, sub_path="wheels"
+        )
+
+        file_delete_mock.assert_called_once_with("delete.txt", test_function, "wheels")
         assert result is None
 
     @patch(_LIST_INSTANCES)

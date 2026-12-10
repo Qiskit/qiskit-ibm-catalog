@@ -407,24 +407,27 @@ class QiskitServerless:  # pylint: disable=too-many-public-methods
         """
         return self._client.events(job_id, **kwargs)
 
-    def files(self, function: QiskitFunction) -> List[str]:
+    def files(
+        self, function: QiskitFunction, sub_path: Optional[str] = None
+    ) -> List[str]:
         """Returns the list of files available for the user in the quantum function folder."""
-        return self._client.files(function)
+        return self._client.files(function, sub_path)
 
     def provider_files(self, function: QiskitFunction) -> List[str]:
         """Returns the list of files available for the provider in the quantum function folder."""
         return self._client.provider_files(function)
 
-    def file_download(
+    def file_download(  # pylint: disable=too-many-positional-arguments
         self,
         file: str,
         function: QiskitFunction,
         target_name: Optional[str] = None,
         download_location: str = "./",
+        sub_path: Optional[str] = None,
     ):
         """Download a file available to the user for the specific quantum function."""
         return self._client.file_download(
-            file, function, target_name, download_location
+            file, function, target_name, download_location, sub_path
         )
 
     def provider_file_download(
@@ -442,17 +445,21 @@ class QiskitServerless:  # pylint: disable=too-many-public-methods
             download_location,
         )
 
-    def file_delete(self, file: str, function: QiskitFunction):
+    def file_delete(
+        self, file: str, function: QiskitFunction, sub_path: Optional[str] = None
+    ):
         """Deletes a file available to the user for the specific quantum function."""
-        return self._client.file_delete(file, function)
+        return self._client.file_delete(file, function, sub_path)
 
     def provider_file_delete(self, file: str, function: QiskitFunction):
         """Deletes a file available to the provider for the specific quantum function."""
         return self._client.provider_file_delete(file, function)
 
-    def file_upload(self, file: str, function: QiskitFunction):
+    def file_upload(
+        self, file: str, function: QiskitFunction, sub_path: Optional[str] = None
+    ):
         """Uploads a file in the specific user's quantum function folder."""
-        return self._client.file_upload(file, function)
+        return self._client.file_upload(file, function, sub_path)
 
     def provider_file_upload(self, file: str, function: QiskitFunction):
         """Uploads a file in the specific provider's quantum function folder."""
