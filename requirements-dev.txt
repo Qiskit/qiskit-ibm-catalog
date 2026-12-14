@@ -1,4 +1,4 @@
-coverage>=7.16.2
+coverage>=7.18.0
 pylint>=4.1.5
 nbqa>=1.9.1
 treon>=0.1.4
